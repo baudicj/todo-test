@@ -1,0 +1,53 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String     @id @default(cuid())
+  email     String     @unique
+  name      String?
+  createdAt DateTime   @default(now())
+  lists     TodoList[]
+  todos     Todo[]
+}
+
+model TodoList {
+  id      String @id @default(cuid())
+  title   String
+  ownerId String
+  owner   User   @relation(fields: [ownerId], references: [id])
+  todos   Todo[]
+}
+
+model Todo {
+  id          String     @id @default(cuid())
+  title       String
+  notes       String?
+  status      TodoStatus @default(OPEN)
+  dueAt       DateTime?
+  listId      String
+  list        TodoList   @relation(fields: [listId], references: [id])
+  assigneeId  String?
+  assignee    User?      @relation(fields: [assigneeId], references: [id])
+  tags        Tag[]
+  createdAt   DateTime   @default(now())
+  completedAt DateTime?
+}
+
+model Tag {
+  id    String @id @default(cuid())
+  label String @unique
+  todos Todo[]
+}
+
+enum TodoStatus {
+  OPEN
+  IN_PROGRESS
+  DONE
+  ARCHIVED
+}

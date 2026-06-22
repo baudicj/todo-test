@@ -1,0 +1,50 @@
+type User {
+  id: ID!
+  email: String!
+  name: String
+  lists: [TodoList!]!
+  todos: [Todo!]!
+}
+
+type TodoList {
+  id: ID!
+  title: String!
+  owner: User!
+  todos: [Todo!]!
+}
+
+type Todo {
+  id: ID!
+  title: String!
+  notes: String
+  status: TodoStatus!
+  dueAt: String
+  assignee: User
+  tags: [Tag!]!
+}
+
+type Tag {
+  id: ID!
+  label: String!
+}
+
+enum TodoStatus {
+  OPEN
+  IN_PROGRESS
+  DONE
+  ARCHIVED
+}
+
+type Query {
+  todos(listId: ID!): [Todo!]!
+  todo(id: ID!): Todo
+  user(id: ID!): User
+}
+
+type Mutation {
+  registerUser(email: String!, name: String): User!
+  createTodoList(ownerId: ID!, title: String!): TodoList!
+  createTodo(listId: ID!, title: String!, assigneeId: ID): Todo!
+  completeTodo(id: ID!): Todo!
+  deleteTodo(id: ID!): Boolean!
+}
